@@ -7,7 +7,7 @@ PDP_DATASET({
   source: "Disney Tourist Blog's refurbishment calendar (disneytouristblog.com), checked against Disney",
   url: "https://www.disneytouristblog.com/disneyland-refurbishment-calendar",
   license: "",
-  pulled: "2026-10-16",
+  pulled: "2026-11-05",
   until: "2026-12-31",
   review: "2026-11-25",
   refresh: "Every month or two; closures are announced a few weeks to months ahead",
@@ -16,4 +16,5 @@ PDP_DATASET({
 }, `ride,park,start,end,note
 it's a small world,Disneyland,2026-10-30,2026-11-12,Closed for its holiday overlay; reopens Nov 13.
 Autopia,Disneyland,2027-02-01,,"Closing by Feb 1, 2027 to be converted to electric cars; reopening not announced (guessed summer 2027)."
+Space Mountain,Disneyland,2026-11-10,2026-11-10,"Closed Nov 10 per Disney's calendar; reopening not confirmed beyond that date."
 `);

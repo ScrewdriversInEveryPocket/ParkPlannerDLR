@@ -34,7 +34,11 @@
   than the current file is NOT imported, since that usually means a blocked or partial download.
   If anything was imported: backups go to _BACKUP\<date>-before-<id>\, version.js is bumped once
   (bump-version.ps1) with a CHANGELOG line, and scripts\test.ps1 runs (skip with -NoTest).
-  Test differences after a data refresh are expected: read them, then run .\scripts\test.ps1 -Update.
+  Plan differences after a refresh: if every one is only a data-date note ("published hours through Dec 8" ->
+  "Dec 16"), it runs test.ps1 -Update itself and carries on. Any other difference stops it with nothing more
+  changed and is listed in the Summary (plan name and what changed); you decide, then run test.ps1 -Update.
+  Closures: a ride Disney lists as closed that refurbs.js has no row for is added to refurbs.js automatically
+  (REFURB ADDED in the Summary). A ride refurbs.js already has with other dates stays a REFURB TO CHECK flag.
 
   Last, it reads every data\*.js header and lists datasets whose review date has passed or whose until
   date is within 45 days: those have no script (refurbs, events, ticket prices, ...) and are refreshed
@@ -110,14 +114,35 @@ if ($Only -contains 'calendar') {
   $rides = @{}; foreach ($r in (DataCsv 'ride_profiles' | ConvertFrom-Csv)) { $rides[($r.park + '|' + $r.ride).ToLower()] = $r.ride }
   $refurbs = @(DataCsv 'refurbs' | ConvertFrom-Csv)
   $closed = $parse | Select-Object -Skip ([array]::IndexOf(@($parse), ($parse | Where-Object { $_ -like '--- closed for*' })) + 1)
+  $refAdd = @()
   foreach ($c in $closed) {
     $p = $c -split ' \| '; $name = ($p[1] -replace '"', '' -replace ' - Temporarily Unavailable$', '').Trim()
     $start, $end = $p[2] -split ' to '
     $ride = $rides[($p[0] + '|' + $name).ToLower()]
     if (-not $ride) { $summary += "  closed (not a ride in ride_profiles, no action): $($p[0]) | $name | $($p[2])"; continue }
     $have = $refurbs | Where-Object { $_.ride -eq $ride -and $_.park -eq $p[0] }
-    if (-not $have) { $summary += "  REFURB TO ADD to data\refurbs.js: $ride, $($p[0]), $start to $end (Disney's calendar; the end is only as far as the calendar reaches)" }
+    if (-not $have) { $refAdd += [pscustomobject]@{ ride = $ride; park = $p[0]; start = $start; end = $end } }
     elseif (-not ($have | Where-Object { $_.start -le $start -and (-not $_.end -or $_.end -ge $end) })) { $summary += "  REFURB TO CHECK in data\refurbs.js: $ride, Disney says closed $start to $end; refurbs.js has $(($have | ForEach-Object { "$($_.start) to $($_.end)" }) -join ', ')" }
+  }
+  # rides Disney lists as closed that refurbs.js has no row for: add them (same CSV format, never a duplicate), then import once.
+  # Only new rows are added; a ride refurbs.js already has with different dates stays a REFURB TO CHECK flag for a person to judge.
+  if ($refAdd) {
+    $rcsv = DataCsv 'refurbs'; $rows = @($rcsv -split "`n"); $addedTxt = @()
+    foreach ($a in $refAdd) {
+      $dup = $rows | Select-Object -Skip 1 | Where-Object { $_.StartsWith("$($a.ride),$($a.park),$($a.start),") -or $_.StartsWith("""$($a.ride)"",$($a.park),$($a.start),") }
+      if ($dup) { continue }
+      $rn = if ($a.ride -match '[,"]') { """$($a.ride -replace '"', '""')""" } else { $a.ride }
+      $note = "Closed per Disney's calendar; reopening not confirmed beyond $($a.end)."
+      $rows += "$rn,$($a.park),$($a.start),$($a.end),""$note"""
+      $addedTxt += "$($a.ride) ($($a.park)) $($a.start) to $($a.end)"
+    }
+    if ($addedTxt) {
+      $rf = Join-Path $src 'edit\refurbs.csv'; New-Item -ItemType Directory -Force (Split-Path $rf) | Out-Null
+      [IO.File]::WriteAllText($rf, ($rows -join "`n") + "`n", $utf8)
+      Import 'refurbs' $rf '' ''
+      $changed += 'refurbs'; $notes += "refurbs: added $($addedTxt.Count) closure(s) from Disney's calendar"
+      foreach ($x in $addedTxt) { $summary += "  REFURB ADDED to data\refurbs.js: $x (Disney's calendar; the end is only as far as the calendar reaches; its note is generic, reword if you know more)" }
+    }
   }
 }
 
@@ -222,7 +247,38 @@ if ($changed) {
   if (-not $NoTest) {
     Write-Host "`n=== Tests (about two minutes)"
     & $ps (Join-Path $PSScriptRoot 'test.ps1') @() | Write-Host
-    $test = if ($LASTEXITCODE) { 'FAILED or plans changed: read the list above. If the differences come from the new data, run .\scripts\test.ps1 -Update' } else { 'passed' }
+    if (-not $LASTEXITCODE) { $test = 'passed' }
+    else {
+      # Plan differences that are only a data-date note (e.g. "published hours through Dec 8" -> "Dec 16") are expected after a refresh:
+      # save them as the expected plans and carry on. Any other difference stops here, changes nothing more and is listed.
+      $res = Get-Content (Join-Path $root 'tests\results\latest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+      $failedOther = @($res.sections | Where-Object { $_.fail -and $_.name -notlike 'Plans match*' })
+      $planSec = $res.sections | Where-Object { $_.name -like 'Plans match*' }
+      $real = @(); $dateOnly = 0
+      $stripDate = { param($l) ([regex]::Replace(([regex]::Replace($l, '[A-Z][a-z]{2,8}\.? \d{1,2}, \d{4}', '<date>')), '\d{4}-\d{2}-\d{2}', '<date>')).Trim() }
+      foreach ($it in @($planSec.items)) {
+        if (-not $it.msg -or $it.msg -notmatch '^[-+] ') { $real += "$($it.name): $($it.msg)".Trim(); continue }
+        $ls = @($it.msg -split "`n"); $minus = @($ls | Where-Object { $_.StartsWith('- ') } | ForEach-Object { & $stripDate $_.Substring(2) })
+        $plus = @($ls | Where-Object { $_.StartsWith('+ ') } | ForEach-Object { & $stripDate $_.Substring(2) })
+        # the report keeps at most 6 lines per side, so a full side may be cut short: don't trust it
+        $same = ($minus.Count -eq $plus.Count) -and ($minus.Count -lt 6) -and (-not (Compare-Object $minus $plus)) -and ($minus | Where-Object { $_ -like '*<date>*' })
+        if ($same) { $dateOnly++ } else { $real += "$($it.name): " + (($ls | Select-Object -First 6) -join ' | ') }
+      }
+      $oddPlans = $res.golden -and (@($res.golden.added).Count -or @($res.golden.missing).Count)
+      if ($failedOther -or $real -or $oddPlans) {
+        $test = 'FAILED, nothing more changed. Real differences:'
+        foreach ($s in $failedOther) { $test += "`n    [$($s.name)] $($s.fail) failed: " + ((@($s.items) | Select-Object -First 5 | ForEach-Object { $_.name }) -join '; ') }
+        foreach ($r in ($real | Select-Object -First 25)) { $test += "`n    plan $r" }
+        if ($real.Count -gt 25) { $test += "`n    ...and $($real.Count - 25) more (tests\results\latest.json)" }
+        if ($oddPlans) { $test += "`n    the set of plans changed (new: $(@($res.golden.added).Count), no longer made: $(@($res.golden.missing).Count))" }
+        if ($dateOnly) { $test += "`n    ($dateOnly other plan(s) differed only in a data-date note)" }
+        $test += "`n    If these are meant, save them with .\scripts\test.ps1 -Update"
+      } else {
+        Write-Host "`n$dateOnly plan(s) differ only in a data-date note: saving them as the expected plans."
+        & $ps (Join-Path $PSScriptRoot 'test.ps1') @('-Update') | Write-Host
+        $test = if ($LASTEXITCODE) { 'FAILED after saving date-note-only plan changes (see above)' } else { "passed ($dateOnly plan(s) differed only in a data-date note; saved as the expected plans)" }
+      }
+    }
   } else { $test = 'skipped (-NoTest): run .\scripts\test.ps1' }
 }
 $summary += "tests: $test"

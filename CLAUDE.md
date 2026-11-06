@@ -15,7 +15,7 @@ The Disneyland Resort Planning Tool by ScrewdriversInEveryPocket ("DLR Planner" 
 | `version.js` | The app's only version: `1.YYYYMM.N`, N counting the updates saved that month and back to 1 each new month (e.g. `1.202610.4`, shown as "Version 1.202610.4"; earlier `pdp-v19`–`pdp-v54`, then `2026/10/26 - v1`–`v3`). Raise it whenever any file changes: `sw.js` uses it to refresh the offline cache, and the page shows it at the top. |
 | `sw.js` | Offline cache. Reads its version from `version.js`. |
 | `check.html` | Quick check: every dataset, then 12 sample days in the real app. |
-| `tests/` | The full test run (`tests/run.html`) and the expected plans (`tests/golden/plans.json`). See `tests/README.md`. |
+| `tests/` | The full test run (`tests/run.html`) and the expected plans (`tests/golden/plans.json`). The plan comparison ignores data-date notes (`dateNote` in `run.html`: "published hours through <date>", "checked through", "Event dates after"), so a refresh alone never fails it. See `tests/README.md`. |
 | `CHANGELOG.md` | One line per version. |
 | `scripts/*.ps1` | Windows PowerShell helpers: `update-data.ps1` refreshes every scripted dataset in one go, `bump-version.ps1` raises the version and adds the CHANGELOG line, `test.ps1` runs all the tests, `serve.ps1` is a local web server, plus export or import a dataset CSV and download the OSM and weather sources. Each has a header explaining it. |
 | `vendor/` | d3 and jsPDF, served locally. |
@@ -67,7 +67,7 @@ The scripts load in this order, and they share one set of top-level names (every
 
 | To do this | Run (from the project folder, `powershell -ExecutionPolicy Bypass -File ...`) |
 |---|---|
-| "Update the data" / "update all the data sources" / anything about hours, showtimes, restrooms, restaurants, rides, events or refurbishments | `.\scripts\update-data.ps1` (or `-Only calendar`, `-Only restrooms`, `-Only dining`, `-Only rides`; `-NoFetch` re-parses, `-NoTest` skips tests). It fetches, parses, imports what changed, checks closures, party nights, restaurants and rides against Disney's own feeds, bumps the version once with a CHANGELOG line, runs the tests, and lists what's due by hand. Report its **Summary** block. |
+| "Update the data" / "update all the data sources" / anything about hours, showtimes, restrooms, restaurants, rides, events or refurbishments | `.\scripts\update-data.ps1` (or `-Only calendar`, `-Only restrooms`, `-Only dining`, `-Only rides`; `-NoFetch` re-parses, `-NoTest` skips tests). It fetches, parses, imports what changed, adds rides Disney lists as closed to `refurbs` itself (`REFURB ADDED`), checks party nights, restaurants and rides against Disney's own feeds, bumps the version once with a CHANGELOG line, runs the tests (plan differences that are only a data-date note are saved with `test.ps1 -Update` automatically; any other difference stops it and is listed), and lists what's due by hand. Report its **Summary** block. If it lists real plan differences, don't `-Update` until you have read them. |
 | Change a dataset by hand (only the ones with no script) | `.\scripts\export-dataset.ps1 <id>`, edit `_sources\edit\<id>.csv`, `.\scripts\import-dataset.ps1 <id> [-Until d] [-Review d]` |
 | Bump the version for any change | `.\scripts\bump-version.ps1 -Note "What changed."` (writes `version.js` and the CHANGELOG line) |
 | Test | `.\scripts\test.ps1`, then `-Update` if the plan changes are expected |

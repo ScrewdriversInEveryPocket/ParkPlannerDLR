@@ -4,6 +4,9 @@ What changed in each version. The version is the one in `version.js`, shown at t
 
 | Version | Date | What changed |
 |---|---|---|
+| 1.202611.3 | 2026-11-05 | Date notes no longer fail the plan test; update-data.ps1 saves date-note-only plan changes itself, stops on real ones, and adds new closures to refurbs. |
+| 1.202611.2 | 2026-11-05 | Added a Space Mountain (Disneyland) closure for Nov 10, 2026 to refurbs; saved the expected plans for the new hours date. |
+| 1.202611.1 | 2026-11-05 | Refreshed data: park hours through Dec 16, 2026; showtimes through Dec 16, 2026. |
 | 1.202610.21 | 2026-10-27 | Restaurant chip taps go to the meal the chip is marked Good for, falling back to the other meal if taken. |
 | 1.202610.20 | 2026-10-27 | Durations now read as hours and minutes (1 h 24 min, 2 h, 45 min) everywhere, not decimal hours or long minute counts; one shared fmtDur helper. |
 | 1.202610.19 | 2026-10-27 | Faster to use: the slow extras on a plan (which rides would still fit, what to take off) now run in small slices after taps pause, and a tap cuts them short, so the page no longer freezes for up to 2 s after a Park Hopper plan; Lightning Lane picks are worked out once per park per search. Plans are unchanged. |

@@ -77,6 +77,11 @@
     'hop-timed-dinner-dca': { parks: ['Hopper'], rides: 'head', brk: 0, start: 'Disneyland', lunchAt: '12', dinnerAt: '18.5', dine: { dinner: 'California Adventure|Lamplight Lounge' } }
   };
 
+  // data-date notes (a dataset's day_note: 'published hours through Dec 16, 2026', 'checked through', 'weren't announced yet') change on every refresh and
+  // say nothing about the plan, so the comparison blanks the date in those lines only. Rides, times, meals and walks are still compared exactly.
+  const DATE_NOTE = /(published hours through|was checked through|Event dates after|Disney had published [a-z ]*through|valid until|valid through) [A-Z][a-z]{2,8}\.? \d{1,2}, \d{4}/g;
+  const dateNote = (line) => String(line).replace(DATE_NOTE, '$1 <date>');
+
   let results, golden = null, fresh = {};
   const section = (name) => { const s = { name, pass: 0, fail: 0, items: [] }; results.sections.push(s); return s; };
   const check = (s, name, ok, msg) => { if (ok) s.pass++; else { s.fail++; s.items.push({ name, msg }); } };
@@ -364,7 +369,7 @@
       Object.keys(fresh).forEach(k => {
         if (!golden[k]) { G.added.push(k); return; }
         G.compared++;
-        const a = golden[k], b = fresh[k];
+        const a = golden[k].map(dateNote), b = fresh[k].map(dateNote);
         if (a.join('\n') === b.join('\n')) { S4.pass++; return; }
         const gone = a.filter(x => !b.includes(x)), came = b.filter(x => !a.includes(x));
         G.changed.push(k); S4.fail++;
