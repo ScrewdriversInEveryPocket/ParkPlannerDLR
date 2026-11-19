@@ -4,6 +4,7 @@ What changed in each version. The version is the one in `version.js`, shown at t
 
 | Version | Date | What changed |
 |---|---|---|
+| 1.202611.4 | 2026-11-19 | Refreshed data: park hours through Dec 30, 2026; showtimes through Dec 30, 2026. |
 | 1.202611.3 | 2026-11-05 | Date notes no longer fail the plan test; update-data.ps1 saves date-note-only plan changes itself, stops on real ones, and adds new closures to refurbs. |
 | 1.202611.2 | 2026-11-05 | Added a Space Mountain (Disneyland) closure for Nov 10, 2026 to refurbs; saved the expected plans for the new hours date. |
 | 1.202611.1 | 2026-11-05 | Refreshed data: park hours through Dec 16, 2026; showtimes through Dec 16, 2026. |
