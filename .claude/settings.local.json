@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(powershell -ExecutionPolicy Bypass -File .\\scripts\\*)",
+      "PowerShell(powershell -ExecutionPolicy Bypass -File C:\\GitHub\\ParkPlannerDLR\\scripts\\*)"
+    ]
+  }
+}

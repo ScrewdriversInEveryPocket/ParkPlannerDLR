@@ -7,9 +7,9 @@ PDP_DATASET({
   source: "Disney's official restroom map (the Find Restrooms list on disneyland.disney.go.com/guest-services/restrooms/), read Oct 26, 2026",
   url: "https://disneyland.disney.go.com/guest-services/restrooms/",
   license: "",
-  pulled: "2026-10-26",
+  pulled: "2026-11-19",
   until: "",
-  review: "2027-04-26",
+  review: "2027-11-19",
   refresh: "Every six months, or when a land is rebuilt (scripts in _sources\\restrooms)",
   day_note: "",
   columns: { park: "park!", name: "text!", lat: "lat!", lon: "lon!", companion: "yes|no!", island: "yes|no!", disney_id: "text" }
@@ -56,7 +56,6 @@ California Adventure,Flo's V8 Cafe Restrooms,33.805642,-117.919222,no,no,1741019
 California Adventure,Golden Vine Winery Restrooms,33.806623,-117.91983,no,no,17410192
 California Adventure,Grizzly Peak Airfield Restrooms,33.808032,-117.920322,no,no,17410199
 California Adventure,Hollywood Backlot Restrooms,33.807882,-117.916925,no,no,411554807
-California Adventure,Hollywood Boulevard Restrooms,33.807481,-117.918097,no,no,17410185
 California Adventure,Main Entrance Restrooms at Disney California Adventure Park,33.808624,-117.918442,no,no,17410223
 California Adventure,Paradise Garden Grill Restrooms,33.806226,-117.923384,no,no,17410182
 California Adventure,San Fransokyo Square Restrooms,33.805646,-117.919783,no,no,17410189

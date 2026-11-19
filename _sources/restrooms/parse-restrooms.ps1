@@ -1,10 +1,10 @@
-# Builds restrooms.csv from the newest page fetch-restrooms.ps1 saved: the two theme parks only.
+# Builds restrooms.csv from the newest feed fetch-restrooms.ps1 saved: the two theme parks only.
 # companion = yes for companion restrooms; island = yes on Tom Sawyer Island (the planner never suggests those).
 param([string]$Out = $PSScriptRoot)
-$page = Get-ChildItem (Join-Path $Out 'raw') -Filter 'restrooms-page*.html' | Sort-Object Name | Select-Object -Last 1
+$page = Get-ChildItem (Join-Path $Out 'raw') -Filter 'restrooms-api*.json' | Sort-Object Name | Select-Object -Last 1
 $html = [IO.File]::ReadAllText($page.FullName, [Text.Encoding]::UTF8)
 $at = $html.IndexOf('"guestServicesData":')
-if ($at -lt 0) { throw "No guestServicesData in $($page.Name): Disney may have changed the page" }
+if ($at -lt 0) { throw "No guestServicesData in $($page.Name): Disney may have changed the feed (see UPDATING.md, restrooms)" }
 $parks = @{ 'disneyland-park' = 'Disneyland'; 'disney-california-adventure-park' = 'California Adventure' }
 # each section starts with its id; the restroom points follow it until the next section
 $sec = [regex]::Matches($html.Substring($at), '"id":"([a-z-]+)","locations":\[(.*?)\]\}')
