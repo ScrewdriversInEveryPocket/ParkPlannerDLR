@@ -4,6 +4,7 @@ What changed in each version. The version is the one in `version.js`, shown at t
 
 | Version | Date | What changed |
 |---|---|---|
+| 1.202612.1 | 2026-12-12 | Refreshed data: park hours through Jan 22, 2027; showtimes through Jan 22, 2027; refurbs: added 3 closure(s) from Disney's calendar. |
 | 1.202611.5 | 2026-11-19 | Refreshed data: restrooms. |
 | 1.202611.4 | 2026-11-19 | Refreshed data: park hours through Dec 30, 2026; showtimes through Dec 30, 2026. |
 | 1.202611.3 | 2026-11-05 | Date notes no longer fail the plan test; update-data.ps1 saves date-note-only plan changes itself, stops on real ones, and adds new closures to refurbs. |
